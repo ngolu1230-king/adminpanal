@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raja Gam 007 - Premium Admin</title>
+    <style>
+        :root {
+            --primary: #ff007f;
+            --secondary: #1a0012;
+            --accent: #ffd700;
+            --bg: #f0f2f5;
+            --card-bg: #ffffff;
+        }
+
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: var(--bg); margin: 0; display: flex; color: #333; }
+        
+        .sidebar { 
+            width: 220px; background: var(--secondary); color: white; 
+            height: 100vh; padding: 15px; position: fixed; 
+            border-right: 2px solid var(--primary);
+        }
+        .sidebar h2 { font-size: 1.2rem; text-align: center; color: var(--primary); letter-spacing: 1px; margin-bottom: 20px; }
+        .menu p { padding: 10px; margin: 5px 0; border-radius: 8px; cursor: pointer; font-size: 14px; transition: 0.2s; border-left: 3px solid transparent; }
+        .menu p:hover { background: rgba(255, 0, 127, 0.1); border-left: 3px solid var(--primary); color: var(--primary); }
+
+        .main { margin-left: 250px; padding: 15px; width: 100%; max-width: 1200px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background: white; padding: 10px 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 15px; }
+
+        .card { background: var(--card-bg); padding: 15px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-top: 3px solid var(--primary); margin-bottom: 20px; }
+        .card h3 { margin-top: 0; font-size: 15px; color: var(--secondary); border-bottom: 1px solid #eee; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+        .input-group { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+        input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 13px; flex: 1; }
+        
+        .btn { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 11px; transition: 0.3s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-info { background: #17a2b8; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+        th { background: #f8f9fa; padding: 10px; text-align: left; border-bottom: 2px solid var(--bg); color: #666; }
+        td { padding: 12px 10px; border-bottom: 1px solid #eee; }
+
+        .timer-inline { background: #000; color: var(--accent); padding: 2px 10px; border-radius: 5px; font-family: monospace; font-size: 16px; }
+        .search-bar { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--primary); border-radius: 5px; outline: none; }
+        
+        .live-bet-card { background: #1a0012; color: #fff; padding: 12px; border-radius: 8px; margin-top: 10px; border: 1px solid #333; }
+        .live-bet-flex { display: flex; justify-content: space-around; text-align: center; }
+        .live-bet-flex b { display: block; font-size: 16px; }
+        .bet-status { font-size: 12px; margin-top: 5px; text-align: center; }
+        
+        .stats-box { background: #f8f9fa; padding: 10px; border-radius: 8px; margin-top: 10px; border: 1px solid #ddd; }
+        .stats-box p { margin: 5px 0; font-size: 13px; font-weight: bold; }
+
+        .status-blocked { color: red; font-weight: bold; }
+        .status-active { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>RAJA GAM 007</h2>
+    <div class="menu">
+        <p onclick="location.reload()">📊 Dashboard</p>
+        <p>👥 Users List</p>
+        <p>🎮 Game Setup</p>
+        <p>🎁 Gift Codes</p>
+        <p>💰 Withdrawals</p>
+    </div>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h2 style="margin:0; font-size: 18px;">Admin Panel <small style="color:green; font-size:10px;">🟢 Online</small></h2>
+        <div style="font-weight:bold; color:var(--primary)">Total Users: <span id="totalUsers">0</span></div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3>🏆 Result Control <span class="timer-inline" id="resTimer">00:00</span></h3>
+            <div style="display:flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 10px; border-radius: 8px; margin-bottom:10px;">
+                <span>Mode: <b id="resMode" style="color:var(--primary)">Auto</b></span>
+                <div style="display:flex; gap:3px;">
+                    <button class="btn btn-primary" onclick="setMode('Auto')">Auto</button>
+                    <button class="btn btn-success" style="background:#6f42c1;" onclick="setMode('LowBet')">LowBet</button>
+                    <button class="btn btn-danger" onclick="setMode('Manual')">Manual</button>
+                </div>
+            </div>
+            <div id="manualControls" style="display:none; text-align: center; margin-bottom:10px;">
+                <button class="btn btn-success" onclick="setRes('T')" style="background:#ff9800; width:48%">Tiger Win</button>
+                <button class="btn btn-primary" onclick="setRes('D')" style="background:#673ab7; width:48%">Dragon Win</button>
+            </div>
+            <div class="live-bet-card">
+                <div class="live-bet-flex">
+                    <div style="color: #673ab7;"><b>Dragon (Live)</b> <span id="betDrag">₹0</span></div>
+                    <div style="color: #ff9800;"><b>Tiger (Live)</b> <span id="betTig">₹0</span></div>
+                </div>
+                <div id="betLockMsg" class="bet-status" style="color: #4caf50;">Betting: Open</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🎁 Premium Gift Code Generator</h3>
+            <div class="input-group">
+                <input type="number" id="giftAmount" placeholder="Amount (e.g. 100)">
+                <button class="btn btn-primary" onclick="generateGiftCode()">Generate</button>
+            </div>
+            <div id="giftDisplay" style="display:none; background:#f0f2f5; padding:10px; border-radius:5px; margin-top:10px; border:1px dashed var(--primary); text-align:center;">
+                <span id="generatedCode" style="font-weight:bold; font-size:16px; color:var(--primary);"></span>
+                <button class="btn btn-info" style="margin-left:10px;" onclick="copyGiftCode()">Copy</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>💰 UPI Payment Update</h3>
+            <div class="input-group">
+                <input type="text" id="adminUpiInput" placeholder="Enter New UPI ID">
+                <button class="btn btn-success" onclick="updateAdminUpi()">Update UPI</button>
+            </div>
+            <p style="font-size:12px; color:#666;">Current UPI: <b id="currentUpi">Loading...</b></p>
+        </div>
+
+        <div class="card">
+            <h3>📈 Financial Overview (Today)</h3>
+            <button class="btn btn-info" style="width: 100%;" onclick="calculateTodayStats()">🔄 Refresh & Show Today's Stats</button>
+            <div id="statsDisplay" class="stats-box" style="display:none;">
+                <p style="color: #27ae60;">Total Deposit: <span id="statDep">₹0</span></p>
+                <p style="color: #e74c3c;">Total Withdraw: <span id="statWit">₹0</span></p>
+                <hr>
+                <p style="color: var(--secondary);">Total Profit: <span id="statProf">₹0</span></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>👤 User Balance Control</h3>
+            <div class="input-group">
+                <input type="number" id="userMob" placeholder="Mobile Number">
+                <input type="number" id="manualAmt" placeholder="Amount">
+            </div>
+            <div style="display:flex; gap:5px;">
+                <button class="btn btn-success" style="flex:1" onclick="updateBal(true)">ADD</button>
+                <button class="btn btn-danger" style="flex:1" onclick="updateBal(false)">MINUS</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="border-top: 3px solid #27ae60;">
+        <h3 style="color:#27ae60;">📥 Pending Deposits</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead><tr><th>Mobile</th><th>Amount</th><th>UTR</th><th>Action</th></tr></thead>
+                <tbody id="depTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="border-top: 3px solid #e74c3c;">
+        <h3 style="color:#e74c3c;">📤 Pending Withdrawals</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead><tr><th>Mobile</th><th>Amount</th><th>UPI Detail</th><th>Action</th></tr></thead>
+                <tbody id="witTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>👥 All Registered Users</h3>
+        <input type="text" id="userSearch" class="search-bar" placeholder="Mobile Number Se Khojein..." onkeyup="searchUser()">
+        <div style="overflow-x: auto; max-height: 400px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mobile</th>
+                        <th>Password</th>
+                        <th>Balance</th>
+                        <th>Total Bet</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let users = JSON.parse(localStorage.getItem("users")) || {};
+    
+    // Initial Load for Admin UPI
+    document.getElementById('currentUpi').innerText = localStorage.getItem("adminUpi") || "samirteredar9842@axl";
+
+    function loadData() {
+        users = JSON.parse(localStorage.getItem("users")) || {};
+        document.getElementById('resMode').innerText = localStorage.getItem("gameMode") || "Auto";
+        
+        let depHtml = "";
+        let witHtml = "";
+        let userTableHtml = "";
+        
+        Object.keys(users).forEach(p => {
+            let u = users[p];
+            // Transactions Logic
+            if(u.tx) {
+                u.tx.forEach((t, i) => {
+                    if(t.s === "Pending") {
+                        let row = `<tr><td>${p}</td><td>₹${t.a}</td><td>${t.utr || t.upi}</td>
+                            <td><button class="btn btn-success" onclick="approve('${p}',${i})">Approve</button>
+                            <button class="btn btn-danger" onclick="reject('${p}',${i})">Reject</button></td></tr>`;
+                        if(t.t === "DEP") depHtml += row; else witHtml += row;
+                    }
+                });
+            }
+
+            // User Row with Total Bet and Block Option
+            let totalBet = u.totalBetAmount || 0;
+            let statusText = u.isBlocked ? '<span class="status-blocked">Blocked</span>' : '<span class="status-active">Active</span>';
+            let blockBtn = u.isBlocked ? 
+                `<button class="btn btn-success" onclick="toggleBlock('${p}', false)">Unblock</button>` : 
+                `<button class="btn btn-danger" onclick="toggleBlock('${p}', true)">Block</button>`;
+
+            userTableHtml += `<tr class="user-row">
+                <td>${p}</td>
+                <td>${u.pass || 'N/A'}</td>
+                <td style="color:var(--primary); font-weight:bold;">₹${(u.bal || 0).toFixed(2)}</td>
+                <td style="color:#6f42c1; font-weight:bold;">₹${totalBet.toFixed(2)}</td>
+                <td>${statusText}</td>
+                <td>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn btn-primary" onclick="fillMob('${p}')">Select</button>
+                        ${blockBtn}
+                    </div>
+                </td>
+            </tr>`;
+        });
+
+        document.getElementById('totalUsers').innerText = Object.keys(users).length;
+        document.getElementById('depTable').innerHTML = depHtml || "<tr><td colspan='4' align='center'>No Deposits</td></tr>";
+        document.getElementById('witTable').innerHTML = witHtml || "<tr><td colspan='4' align='center'>No Withdrawals</td></tr>";
+        document.getElementById('userTableBody').innerHTML = userTableHtml;
+        
+        // LIVE BET DISPLAY
+        let lb = JSON.parse(localStorage.getItem("liveBets")) || { D: 0, T: 0 };
+        document.getElementById('betDrag').innerText = "₹" + (lb.D || 0);
+        document.getElementById('betTig').innerText = "₹" + (lb.T || 0);
+
+        // LOW BET AUTO LOGIC
+        let currentMode = localStorage.getItem("gameMode");
+        if(currentMode === "LowBet") {
+            if(lb.D < lb.T) localStorage.setItem("forcedResult", "D");
+            else if(lb.T < lb.D) localStorage.setItem("forcedResult", "T");
+        }
+    }
+
+    // --- NEW FUNCTIONS ---
+
+    function generateGiftCode() {
+        let amt = document.getElementById('giftAmount').value;
+        if(!amt || amt <= 0) return alert("Pehle Sahi Amount Dalein!");
+        
+        let code = "RAJA-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + amt;
+        
+        // Save code to database
+        let giftCodes = JSON.parse(localStorage.getItem("giftCodes")) || [];
+        giftCodes.push({ code: code, amount: parseFloat(amt), status: "Active" });
+        localStorage.setItem("giftCodes", JSON.stringify(giftCodes));
+
+        document.getElementById('generatedCode').innerText = code;
+        document.getElementById('giftDisplay').style.display = "block";
+    }
+
+    function copyGiftCode() {
+        let code = document.getElementById('generatedCode').innerText;
+        navigator.clipboard.writeText(code);
+        alert("Gift Code Copied: " + code);
+    }
+
+    function updateAdminUpi() {
+        let newUpi = document.getElementById('adminUpiInput').value;
+        if(!newUpi.includes('@')) return alert("Sahi UPI ID Dalein!");
+        localStorage.setItem("adminUpi", newUpi);
+        document.getElementById('currentUpi').innerText = newUpi;
+        alert("UPI ID Update Ho Gayi!");
+    }
+
+    function toggleBlock(mob, status) {
+        if(confirm(`Kya aap is user ko ${status ? 'Block' : 'Unblock'} karna chahte hain?`)) {
+            users[mob].isBlocked = status;
+            save();
+        }
+    }
+
+    // --- EXISTING FUNCTIONS ---
+
+    function syncLiveBets() {
+        let currentUsers = JSON.parse(localStorage.getItem("users")) || {};
+        let totalD = 0;
+        let totalT = 0;
+
+        Object.keys(currentUsers).forEach(mob => {
+            let u = currentUsers[mob];
+            if(u.bet && u.bet.active === true) {
+                if(u.bet.side === 'D') totalD += parseFloat(u.bet.amount);
+                if(u.bet.side === 'T') totalT += parseFloat(u.bet.amount);
+            }
+        });
+        localStorage.setItem("liveBets", JSON.stringify({ D: totalD, T: totalT }));
+    }
+
+    function calculateTodayStats() {
+        let today = new Date().toLocaleDateString();
+        let totalDep = 0, totalWit = 0;
+        Object.keys(users).forEach(p => {
+            if(users[p].tx) {
+                users[p].tx.forEach(t => {
+                    if(t.date === today && t.s === "Success") {
+                        if(t.t === "DEP") totalDep += parseFloat(t.a);
+                        if(t.t === "WIT") totalWit += parseFloat(t.a);
+                    }
+                });
+            }
+        });
+        document.getElementById('statDep').innerText = "₹" + totalDep;
+        document.getElementById('statWit').innerText = "₹" + totalWit;
+        document.getElementById('statProf').innerText = "₹" + (totalDep - totalWit);
+        document.getElementById('statsDisplay').style.display = "block";
+    }
+
+    function setMode(m) { 
+        localStorage.setItem("gameMode", m); 
+        if(m !== 'Manual') localStorage.removeItem("forcedResult");
+        loadData(); 
+        document.getElementById('manualControls').style.display = m==='Manual'?'block':'none'; 
+    }
+    
+    function setRes(r) { localStorage.setItem("forcedResult", r); alert("Next Win: "+(r==='D'?'Dragon':'Tiger')); }
+    function fillMob(m) { document.getElementById('userMob').value = m; }
+
+    function approve(p, i) {
+        let msg = prompt("Success Message Likhein:", "Payment Received Successfully");
+        if(msg === null) return;
+        if(users[p].tx[i].t === "DEP") users[p].bal += parseFloat(users[p].tx[i].a);
+        users[p].tx[i].s = "Success";
+        users[p].tx[i].msg = msg;
+        users[p].tx[i].date = new Date().toLocaleDateString();
+        save();
+    }
+
+    function reject(p, i) {
+        let msg = prompt("Reject Hone Ka Karan:", "Invalid UTR / Payment Not Received");
+        if(msg === null) return;
+        if(users[p].tx[i].t === "WIT") users[p].bal += parseFloat(users[p].tx[i].a);
+        users[p].tx[i].s = "Rejected";
+        users[p].tx[i].msg = msg;
+        save();
+    }
+
+    function updateBal(isAdd) {
+        let m = document.getElementById('userMob').value, a = parseFloat(document.getElementById('manualAmt').value);
+        if(!users[m]) return alert("User Not Found!");
+        users[m].bal += isAdd ? a : -a; save(); alert("Balance Updated!");
+    }
+
+    function searchUser() { let val = document.getElementById("userSearch").value; document.querySelectorAll(".user-row").forEach(r => r.style.display = r.innerText.includes(val) ? "" : "none"); }
+    function save() { localStorage.setItem("users", JSON.stringify(users)); loadData(); }
+
+    setInterval(() => {
+        let s = new Date().getSeconds(); let rem = 60 - s;
+        document.getElementById('resTimer').innerText = `00:${rem < 10 ? '0'+rem : rem}`;
+        syncLiveBets();
+        loadData();
+        if(rem <= 10) { 
+            document.getElementById('betLockMsg').innerText = "Betting: Closed"; 
+            document.getElementById('betLockMsg').style.color="red"; 
+        } else { 
+            document.getElementById('betLockMsg').innerText = "Betting: Open"; 
+            document.getElementById('betLockMsg').style.color="green"; 
+        }
+    }, 1000);
+
+    loadData();
+</script>
+</body>
+</html>
